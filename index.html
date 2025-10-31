@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生物与空气 - 互动学习系统</title>
+    <style>
+        :root {
+            --primary-color: #2c7873;
+            --secondary-color: #6fb98f;
+            --accent-color: #ffbe33;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            margin-left: 10px;
+        }
+        
+        .language-switcher {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lang-btn.active {
+            background: white;
+            color: var(--primary-color);
+        }
+        
+        .main-content {
+            display: flex;
+            margin-top: 20px;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            flex: 0 0 250px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            height: fit-content;
+        }
+        
+        .chapter-list {
+            list-style: none;
+        }
+        
+        .chapter-item {
+            margin-bottom: 10px;
+        }
+        
+        .chapter-link {
+            display: block;
+            padding: 12px 15px;
+            background: var(--light-color);
+            border-radius: 8px;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .chapter-link:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .chapter-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .content-area {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            min-height: 600px;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-color);
+        }
+        
+        .chapter-content {
+            display: none;
+        }
+        
+        .chapter-content.active {
+            display: block;
+        }
+        
+        .key-points {
+            background: #e8f4f3;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .quiz-section {
+            margin-top: 30px;
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .difficulty-btn {
+            padding: 8px 20px;
+            border: 1px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .difficulty-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .question-container {
+            background: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .options-container {
+            margin-top: 15px;
+        }
+        
+        .option {
+            display: block;
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            background: #f0f0f0;
+        }
+        
+        .option.selected {
+            background: var(--info-color);
+            color: white;
+            border-color: var(--info-color);
+        }
+        
+        .option.correct {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+        
+        .option.incorrect {
+            background: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+        
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #235d59;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a9e7a;
+        }
+        
+        .results-section {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .score-display {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+        
+        .wrong-answers {
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .wrong-item {
+            background: #ffeaea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                flex: 1;
+                margin-bottom: 20px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .language-switcher {
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1 id="app-title">生物与空气 - 互动学习系统</h1>
+                </div>
+                <div class="language-switcher">
+                    <button class="lang-btn active" data-lang="zh-CN">简体中文</button>
+                    <button class="lang-btn" data-lang="zh-TW">繁體中文</button>
+                    <button class="lang-btn" data-lang="en">English</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="sidebar">
+                <h2 id="chapter-list-title">章节列表</h2>
+                <ul class="chapter-list">
+                    <li class="chapter-item">
+                        <a href="#" class="chapter-link active" data-chapter="7.1">7.1 空气</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#" class="chapter-link" data-chapter="7.2">7.2 光合作用</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#" class="chapter-link" data-chapter="7.3">7.3 呼吸作用</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#" class="chapter-link" data-chapter="7.4">7.4 植物和动物的气体交换</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#" class="chapter-link" data-chapter="7.5">7.5 二氧化碳和氧在自然界中的平衡</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#" class="chapter-link" data-chapter="7.6">7.6 空气质素</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="content-area">
+                <div class="chapter-content active" id="content-7.1">
+                    <h2 class="section-title">7.1 空气</h2>
+                    <p>空气是多种气体的混合物，主要成分包括氮（78%）、氧（21%）、二氧化碳（0.03%）、贵气体（0.9%）、水汽及其他气体（0.07%）。</p>
+                    
+                    <div class="key-points">
+                        <h3>重点</h3>
+                        <ul>
+                            <li>空气是多种气体的混合物</li>
+                            <li>主要成分：氮(78%)、氧(21%)、二氧化碳(0.03%)、贵气体(0.9%)、水汽及其他气体(0.07%)</li>
+                            <li>检测方法：
+                                <ul>
+                                    <li>氧：使有餘燼的木条重燃</li>
+                                    <li>二氧化碳：使石灰水由无色变为乳浊</li>
+                                    <li>水汽：使干燥的氯化钴试纸由蓝色变为粉红色</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="quiz-section">
+                        <h3 id="quiz-title-7.1">测验</h3>
+                        <div class="difficulty-selector">
+                            <button class="difficulty-btn active" data-difficulty="easy">浅</button>
+                            <button class="difficulty-btn" data-difficulty="medium">中</button>
+                            <button class="difficulty-btn" data-difficulty="hard">深</button>
+                        </div>
+                        
+                        <div class="question-container">
+                            <p class="question-text">空气中含量最多的气体是？</p>
+                            <div class="options-container">
+                                <div class="option" data-value="A">A. 氧</div>
+                                <div class="option" data-value="B">B. 二氧化碳</div>
+                                <div class="option" data-value="C">C. 氮</div>
+                                <div class="option" data-value="D">D. 水汽</div>
+                            </div>
+                        </div>
+                        
+                        <div class="quiz-controls">
+                            <button class="btn btn-secondary" id="prev-btn">上一题</button>
+                            <button class="btn btn-primary" id="next-btn">下一题</button>
+                            <button class="btn btn-primary" id="submit-btn">提交答案</button>
+                        </div>
+                        
+                        <div class="progress-bar">
+                            <div class="progress" id="quiz-progress"></div>
+                        </div>
+                        
+                        <div class="results-section" id="results-7.1">
+                            <h3>测验结果</h3>
+                            <div class="score-display">得分: <span id="score">0</span>/<span id="total">0</span></div>
+                            <button class="btn btn-primary" id="review-btn">查看错题</button>
+                            <div class="wrong-answers" id="wrong-answers"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chapter-content" id="content-7.2">
+                    <h2 class="section-title">7.2 光合作用</h2>
+                    <p>植物进行光合作用自製食物。光合作用需要能量来进行，过程中把原料转化为食物，同时产生副产品——氧。</p>
+                    
+                    <div class="key-points">
+                        <h3>重点</h3>
+                        <ul>
+                            <li>光合作用方程式：二氧化碳 + 水 → 葡萄糖 + 氧</li>
+                            <li>化学方程式：6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</li>
+                            <li>光合作用的重要性：
+                                <ul>
+                                    <li>给生物提供食物</li>
+                                    <li>保持自然界中氧和二氧化碳的平衡</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="quiz-section">
+                        <h3 id="quiz-title-7.2">测验</h3>
+                        <div class="difficulty-selector">
+                            <button class="difficulty-btn active" data-difficulty="easy">浅</button>
+                            <button class="difficulty-btn" data-difficulty="medium">中</button>
+                            <button class="difficulty-btn" data-difficulty="hard">深</button>
+                        </div>
+                        
+                        <div class="question-container">
+                            <p class="question-text">光合作用的产物是什么？</p>
+                            <div class="options-container">
+                                <div class="option" data-value="A">A. 二氧化碳和水</div>
+                                <div class="option" data-value="B">B. 葡萄糖和氧</div>
+                                <div class="option" data-value="C">C. 水和氧</div>
+                                <div class="option" data-value="D">D. 二氧化碳和葡萄糖</div>
+                            </div>
+                        </div>
+                        
+                        <div class="quiz-controls">
+                            <button class="btn btn-secondary" id="prev-btn-7.2">上一题</button>
+                            <button class="btn btn-primary" id="next-btn-7.2">下一题</button>
+                            <button class="btn btn-primary" id="submit-btn-7.2">提交答案</button>
+                        </div>
+                        
+                        <div class="progress-bar">
+                            <div class="progress" id="quiz-progress-7.2"></div>
+                        </div>
+                        
+                        <div class="results-section" id="results-7.2">
+                            <h3>测验结果</h3>
+                            <div class="score-display">得分: <span id="score-7.2">0</span>/<span id="total-7.2">0</span></div>
+                            <button class="btn btn-primary" id="review-btn-7.2">查看错题</button>
+                            <div class="wrong-answers" id="wrong-answers-7.2"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 其他章节内容类似，这里省略以保持代码简洁 -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p id="footer-text">© 2023 生物与空气互动学习系统 - 符合香港中学科学课程</p>
+        </div>
+    </footer>
+
+    <script>
+        // 语言切换功能
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const lang = this.getAttribute('data-lang');
+                switchLanguage(lang);
+            });
+        });
+        
+        // 章节切换功能
+        document.querySelectorAll('.chapter-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                document.querySelectorAll('.chapter-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                const chapter = this.getAttribute('data-chapter');
+                document.querySelectorAll('.chapter-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`content-${chapter}`).classList.add('active');
+            });
+        });
+        
+        // 难度选择功能
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const container = this.closest('.quiz-section');
+                container.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 在实际应用中，这里会根据难度加载不同的题目
+                // 这里只是演示，实际实现需要更复杂的逻辑
+            });
+        });
+        
+        // 选项选择功能
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const container = this.closest('.options-container');
+                container.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+        
+        // 提交答案功能
+        document.getElementById('submit-btn').addEventListener('click', function() {
+            const selectedOption = document.querySelector('.option.selected');
+            if (!selectedOption) {
+                alert('请选择一个答案');
+                return;
+            }
+            
+            // 在实际应用中，这里会检查答案是否正确并计分
+            // 这里只是演示，假设所有答案都是正确的
+            selectedOption.classList.add('correct');
+            
+            // 显示结果
+            document.getElementById('results-7.1').style.display = 'block';
+            document.getElementById('score').textContent = '1';
+            document.getElementById('total').textContent = '1';
+        });
+        
+        // 语言切换函数
+        function switchLanguage(lang) {
+            // 在实际应用中，这里会根据语言加载不同的文本
+            // 这里只是演示，实际实现需要更复杂的逻辑
+            
+            if (lang === 'zh-CN') {
+                document.getElementById('app-title').textContent = '生物与空气 - 互动学习系统';
+                document.getElementById('chapter-list-title').textContent = '章节列表';
+                document.getElementById('quiz-title-7.1').textContent = '测验';
+                document.getElementById('footer-text').textContent = '© 2023 生物与空气互动学习系统 - 符合香港中学科学课程';
+            } else if (lang === 'zh-TW') {
+                document.getElementById('app-title').textContent = '生物與空氣 - 互動學習系統';
+                document.getElementById('chapter-list-title').textContent = '章節列表';
+                document.getElementById('quiz-title-7.1').textContent = '測驗';
+                document.getElementById('footer-text').textContent = '© 2023 生物與空氣互動學習系統 - 符合香港中學科學課程';
+            } else if (lang === 'en') {
+                document.getElementById('app-title').textContent = 'Biology and Air - Interactive Learning System';
+                document.getElementById('chapter-list-title').textContent = 'Chapter List';
+                document.getElementById('quiz-title-7.1').textContent = 'Quiz';
+                document.getElementById('footer-text').textContent = '© 2023 Biology and Air Interactive Learning System - Aligned with Hong Kong Secondary Science Curriculum';
+            }
+        }
+    </script>
+</body>
+</html>
